@@ -52,8 +52,6 @@
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-glow: rgba(59, 130, 246, 0.45);
-      --purple: #8b5cf6;
-      --code: #93c5fd;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -110,7 +108,7 @@
     .wrap {
       max-width: 980px;
       margin: 0 auto;
-      padding: 36px 20px 80px;
+      padding: 36px 20px 64px;
       perspective: 1200px;
     }
 
@@ -373,52 +371,6 @@
       transform: translateZ(10px);
     }
 
-    /* Checksum & Quick Start */
-    .sha-card {
-      margin-top: 10px;
-    }
-
-    .sha-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 14px 0 18px;
-    }
-
-    code {
-      color: var(--code);
-      background: rgba(4, 7, 14, 0.85);
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      word-break: break-all;
-      flex: 1 1 320px;
-    }
-
-    button.copy {
-      background: rgba(59, 130, 246, 0.16);
-      color: #dbeafe;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 10px;
-      padding: 9px 16px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.2s ease;
-    }
-    button.copy:hover {
-      background: rgba(59, 130, 246, 0.3);
-    }
-
-    ol {
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-    ol li { margin-bottom: 6px; }
-    ol strong { color: #e2e8f0; }
-
     footer {
       margin-top: 48px;
       text-align: center;
@@ -501,20 +453,6 @@
       </div>
     </section>
 
-    <section class="card sha-card" aria-label="Checksum and setup">
-      <h2>Verify SHA-256 Checksum</h2>
-      <p style="color: var(--muted); font-size: 0.94rem;">Confirm your downloaded <code>DakshNotch.exe</code> matches before running:</p>
-      <div class="sha-row">
-        <code id="sha">31606BE0EBAB26A9B49EA3DA425CFAABFDB21371D8A313786F3B29D55FB4DD29</code>
-        <button class="copy" id="copyBtn" type="button" onclick="copyHash()">Copy Hash</button>
-      </div>
-      <ol>
-        <li>Run <strong>DakshNotch.exe</strong> — hover the top-center of your screen to open the panel; right-click for Settings or Quit.</li>
-        <li>Click <strong>Ask</strong> and paste your Google Gemini API key when prompted (stored locally in <code>~/.notch_key</code>).</li>
-        <li>If Windows SmartScreen warns about an unrecognized publisher on first launch, click <strong>More info &rarr; Run anyway</strong>.</li>
-      </ol>
-    </section>
-
     <footer>
       Built by <a href="https://github.com/Daksh-Dhyani">Daksh Dhyani</a> &middot;
       <a href="https://github.com/Daksh-Dhyani/notch-for-windows/releases">All Releases</a>
@@ -556,16 +494,6 @@
         card.style.transform = "";
       });
     });
-
-    // Copy SHA-256 hash
-    function copyHash() {
-      const hash = document.getElementById("sha").textContent.trim();
-      const btn = document.getElementById("copyBtn");
-      navigator.clipboard?.writeText(hash).then(() => {
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = "Copy Hash"), 1800);
-      });
-    }
   </script>
 </body>
 </html>
