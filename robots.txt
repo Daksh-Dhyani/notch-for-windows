@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daksh-dhyani.github.io/notch-for-windows/sitemap.xml
