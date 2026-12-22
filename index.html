@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notch for Windows — Dynamic Island, Voice AI &amp; Focus Notch</title>
+  <meta
+    name="description"
+    content="Download Notch for Windows (DakshNotch.exe): a hoverable top-center notch for Windows 10/11 with Gemini voice assistant, offline wake word, focus timer, media controls, and system rings."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://daksh-dhyani.github.io/notch-for-windows/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Notch for Windows — Dynamic Island &amp; Voice AI Notch" />
+  <meta
+    property="og:description"
+    content="Hover top-center to open, right-click for Settings/Quit. Includes Gemini voice commands, offline Vosk wake word, focus timer, and media controls."
+  />
+  <meta property="og:url" content="https://daksh-dhyani.github.io/notch-for-windows/" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Notch for Windows",
+      "operatingSystem": "Windows 10, Windows 11",
+      "applicationCategory": "UtilitiesApplication",
+      "softwareVersion": "1.0.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Daksh Dhyani",
+        "url": "https://github.com/Daksh-Dhyani"
+      },
+      "downloadUrl": "https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe",
+      "codeRepository": "https://github.com/Daksh-Dhyani/notch-for-windows"
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07080c;
+      --panel: #11131a;
+      --card: #161923;
+      --border: #262b3d;
+      --text: #f3f5f8;
+      --muted: #9aa3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --code: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% -10%, #1b2847 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    .notch-preview {
+      width: 240px;
+      height: 36px;
+      margin: 0 auto 36px;
+      background: #000;
+      border: 1px solid #2d3346;
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.22);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      max-width: 640px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 32px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .sha-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    code {
+      color: var(--code);
+      background: #0c0f16;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      word-break: break-all;
+      flex: 1 1 320px;
+    }
+
+    button.copy {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    ol {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer a { color: var(--code); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="notch-preview" aria-hidden="true">
+      <span>07:02 pm</span>
+      <span>42%</span>
+    </div>
+
+    <header>
+      <h1>Notch for Windows</h1>
+      <p class="lead">
+        A Dynamic Island-style top notch for Windows 10 and 11 with Gemini voice commands,
+        offline wake word detection, focus timers, media controls, and system rings.
+      </p>
+      <div class="actions">
+        <a
+          class="btn btn-primary"
+          href="https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe"
+          download
+        >
+          Download DakshNotch.exe (64-bit)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/Daksh-Dhyani/notch-for-windows">
+          View Source on GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Features">
+      <div class="card">
+        <h2>Voice Assistant &amp; Dictation</h2>
+        <p>Ask Gemini questions, dictate into active windows, or toggle offline &ldquo;Hey Notch&rdquo; wake word via Vosk.</p>
+      </div>
+      <div class="card">
+        <h2>Focus, Tasks &amp; Weather</h2>
+        <p>Built-in Pomodoro timer, to-do checklist, reminders, screen-time tracking, and live city weather.</p>
+      </div>
+      <div class="card">
+        <h2>Media, PiP Dock &amp; Controls</h2>
+        <p>Track now-playing media, auto-dock browser Picture-in-Picture videos, and adjust volume, brightness, or edge glow.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Checksum and setup">
+      <h2>Verify SHA-256 Checksum</h2>
+      <p>Confirm your downloaded <code>DakshNotch.exe</code> matches before running:</p>
+      <div class="sha-row">
+        <code id="sha">31606BE0EBAB26A9B49EA3DA425CFAABFDB21371D8A313786F3B29D55FB4DD29</code>
+        <button class="copy" type="button" onclick="copyHash()">Copy</button>
+      </div>
+      <ol>
+        <li>Run <strong>DakshNotch.exe</strong> — hover the top-center of your screen to open the panel; right-click for Settings or Quit.</li>
+        <li>Click <strong>Ask</strong> and paste your Google Gemini API key when prompted (stored locally in <code>~/.notch_key</code>).</li>
+        <li>If Windows SmartScreen shows an unrecognized-app warning on first launch, select <strong>More info &rarr; Run anyway</strong>.</li>
+      </ol>
+    </section>
+
+    <footer>
+      Built by <a href="https://github.com/Daksh-Dhyani">Daksh Dhyani</a> &middot;
+      <a href="https://github.com/Daksh-Dhyani/notch-for-windows/releases">All Releases</a>
+    </footer>
+  </div>
+
+  <script>
+    function copyHash() {
+      const hash = document.getElementById("sha").textContent.trim();
+      navigator.clipboard?.writeText(hash);
+    }
+  </script>
+</body>
+</html>
