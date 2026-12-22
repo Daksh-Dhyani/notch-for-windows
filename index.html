@@ -45,70 +45,247 @@
 
   <style>
     :root {
-      --bg: #07080c;
-      --panel: #11131a;
-      --card: #161923;
-      --border: #262b3d;
-      --text: #f3f5f8;
-      --muted: #9aa3b8;
+      --bg: #040508;
+      --surface: rgba(16, 19, 28, 0.65);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --purple: #8b5cf6;
       --code: #93c5fd;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 50% -10%, #1b2847 0%, var(--bg) 55%);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animated 3D Perspective Grid & Ambient Glows */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      z-index: -1;
+      opacity: 0.45;
+      pointer-events: none;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 480px; height: 480px;
+      background: #2563eb;
+      top: -180px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .orb-2 {
+      width: 340px; height: 340px;
+      background: #7c3aed;
+      bottom: -80px; right: -80px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(-50%, 0px) scale(1); }
+      100% { transform: translate(-50%, 28px) scale(1.06); }
     }
 
     .wrap {
-      max-width: 880px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 48px 20px 80px;
+      padding: 36px 20px 80px;
+      perspective: 1200px;
     }
 
-    .notch-preview {
-      width: 240px;
+    /* Interactive 3D Floating Laptop Notch Showcase */
+    .stage {
+      perspective: 1100px;
+      margin: 0 auto 40px;
+      max-width: 680px;
+    }
+
+    .laptop-screen {
+      position: relative;
+      height: 210px;
+      background: linear-gradient(160deg, #0d111a 0%, #05070b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px 22px 10px 10px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(59, 130, 246, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      overflow: hidden;
+    }
+
+    .laptop-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    /* Live Hoverable Notch inside the 3D Laptop */
+    .live-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) translateZ(30px);
+      width: 220px;
       height: 36px;
-      margin: 0 auto 36px;
       background: #000;
-      border: 1px solid #2d3346;
-      border-top: none;
       border-radius: 0 0 18px 18px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-top: none;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 0.35s ease;
+    }
+
+    .live-notch:hover {
+      width: 440px;
+      height: 158px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 18px 45px rgba(59, 130, 246, 0.45);
+    }
+
+    .notch-bar {
+      width: 100%;
+      height: 36px;
+      min-height: 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.22);
+      letter-spacing: 0.01em;
     }
 
+    .notch-battery {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #4ade80;
+    }
+
+    .notch-expanded {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 10px 0 14px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.22s ease 0.1s, transform 0.22s ease 0.1s;
+    }
+
+    .live-notch:hover .notch-expanded {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mini-tile {
+      background: #12151e;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mini-tile strong {
+      display: block;
+      color: #fff;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .laptop-hint {
+      position: absolute;
+      bottom: 18px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .laptop-base {
+      height: 12px;
+      width: 108%;
+      margin-left: -4%;
+      background: linear-gradient(180deg, #273044 0%, #0f131d 100%);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Hero Typography */
     header {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 44px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      margin-bottom: 16px;
     }
 
     h1 {
-      margin: 0 0 12px;
-      font-size: clamp(2rem, 4.5vw, 3rem);
-      letter-spacing: -0.02em;
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .lead {
-      max-width: 640px;
-      margin: 0 auto 24px;
+      max-width: 620px;
+      margin: 0 auto 28px;
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1.08rem;
     }
 
     .actions {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
     }
@@ -117,48 +294,88 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 13px 22px;
-      border-radius: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
       text-decoration: none;
       font-weight: 600;
-      border: 1px solid transparent;
+      font-size: 0.96rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
       color: #fff;
+      box-shadow: 0 10px 30px var(--accent-glow);
     }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(59, 130, 246, 0.65);
+    }
 
     .btn-secondary {
-      background: var(--panel);
+      background: var(--surface);
       color: var(--text);
-      border-color: var(--border);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
+    /* 3D Tilt Glass Cards */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-      margin: 32px 0;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin: 38px 0;
     }
 
     .card {
-      background: var(--card);
+      position: relative;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.25s ease;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .card:hover {
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      margin-bottom: 14px;
+      transform: translateZ(20px);
     }
 
     .card h2 {
-      margin: 0 0 8px;
-      font-size: 1rem;
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      transform: translateZ(16px);
     }
 
     .card p {
-      margin: 0;
       color: var(--muted);
       font-size: 0.94rem;
+      transform: translateZ(10px);
+    }
+
+    /* Checksum & Quick Start */
+    .sha-card {
+      margin-top: 10px;
     }
 
     .sha-row {
@@ -166,58 +383,91 @@
       gap: 10px;
       align-items: center;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin: 14px 0 18px;
     }
 
     code {
       color: var(--code);
-      background: #0c0f16;
-      padding: 6px 10px;
-      border-radius: 8px;
+      background: rgba(4, 7, 14, 0.85);
+      padding: 9px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       word-break: break-all;
       flex: 1 1 320px;
     }
 
     button.copy {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #dbeafe;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 10px;
+      padding: 9px 16px;
       cursor: pointer;
       font-weight: 600;
+      transition: background 0.2s ease;
+    }
+    button.copy:hover {
+      background: rgba(59, 130, 246, 0.3);
     }
 
     ol {
-      margin: 10px 0 0;
       padding-left: 20px;
       color: var(--muted);
+      font-size: 0.94rem;
     }
+    ol li { margin-bottom: 6px; }
+    ol strong { color: #e2e8f0; }
 
     footer {
-      margin-top: 40px;
+      margin-top: 48px;
       text-align: center;
-      color: var(--muted);
+      color: #64748b;
       font-size: 0.9rem;
     }
+    footer a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
 
-    footer a { color: var(--code); text-decoration: none; }
+    @media (max-width: 520px) {
+      .live-notch:hover { width: 92%; height: 185px; }
+      .notch-expanded { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
   <div class="wrap">
-    <div class="notch-preview" aria-hidden="true">
-      <span>07:02 pm</span>
-      <span>42%</span>
+    <!-- Interactive 3D Laptop + Hoverable Notch -->
+    <div class="stage">
+      <div class="laptop-screen" id="laptop">
+        <div class="live-notch" aria-label="Interactive notch preview">
+          <div class="notch-bar">
+            <span id="live-clock">07:02 pm</span>
+            <span class="notch-battery">42% ⚡</span>
+          </div>
+          <div class="notch-expanded">
+            <div class="mini-tile">FOCUS<strong>25:00</strong></div>
+            <div class="mini-tile">SYSTEM<strong>CPU 18%</strong></div>
+            <div class="mini-tile">ASSISTANT<strong>Ready</strong></div>
+          </div>
+        </div>
+        <div class="laptop-hint">Hover the notch above to preview</div>
+      </div>
+      <div class="laptop-base" aria-hidden="true"></div>
     </div>
 
     <header>
+      <div class="badge">v1.0.0 &middot; Windows 10 &amp; 11 (64-bit)</div>
       <h1>Notch for Windows</h1>
       <p class="lead">
-        A Dynamic Island-style top notch for Windows 10 and 11 with Gemini voice commands,
-        offline wake word detection, focus timers, media controls, and system rings.
+        Transform your laptop bezel into a Dynamic Island-style workspace with Gemini voice commands,
+        offline wake word detection, focus timers, media controls, and live system rings.
       </p>
       <div class="actions">
         <a
@@ -225,7 +475,7 @@
           href="https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe"
           download
         >
-          Download DakshNotch.exe (64-bit)
+          Download DakshNotch.exe
         </a>
         <a class="btn btn-secondary" href="https://github.com/Daksh-Dhyani/notch-for-windows">
           View Source on GitHub
@@ -234,31 +484,34 @@
     </header>
 
     <section class="grid" aria-label="Features">
-      <div class="card">
+      <div class="card tilt-card">
+        <div class="card-icon">🎤</div>
         <h2>Voice Assistant &amp; Dictation</h2>
-        <p>Ask Gemini questions, dictate into active windows, or toggle offline &ldquo;Hey Notch&rdquo; wake word via Vosk.</p>
+        <p>Ask Gemini questions, dictate directly into any active app, or enable offline &ldquo;Hey Notch&rdquo; wake word via Vosk.</p>
       </div>
-      <div class="card">
+      <div class="card tilt-card">
+        <div class="card-icon">⏱️</div>
         <h2>Focus, Tasks &amp; Weather</h2>
-        <p>Built-in Pomodoro timer, to-do checklist, reminders, screen-time tracking, and live city weather.</p>
+        <p>Built-in Pomodoro timer, to-do checklist, timed reminders, screen-time tracking, and live city weather updates.</p>
       </div>
-      <div class="card">
+      <div class="card tilt-card">
+        <div class="card-icon">♫</div>
         <h2>Media, PiP Dock &amp; Controls</h2>
-        <p>Track now-playing media, auto-dock browser Picture-in-Picture videos, and adjust volume, brightness, or edge glow.</p>
+        <p>Track now-playing audio, auto-dock browser Picture-in-Picture videos, and control volume, brightness, or edge glow.</p>
       </div>
     </section>
 
-    <section class="card" aria-label="Checksum and setup">
+    <section class="card sha-card" aria-label="Checksum and setup">
       <h2>Verify SHA-256 Checksum</h2>
-      <p>Confirm your downloaded <code>DakshNotch.exe</code> matches before running:</p>
+      <p style="color: var(--muted); font-size: 0.94rem;">Confirm your downloaded <code>DakshNotch.exe</code> matches before running:</p>
       <div class="sha-row">
         <code id="sha">31606BE0EBAB26A9B49EA3DA425CFAABFDB21371D8A313786F3B29D55FB4DD29</code>
-        <button class="copy" type="button" onclick="copyHash()">Copy</button>
+        <button class="copy" id="copyBtn" type="button" onclick="copyHash()">Copy Hash</button>
       </div>
       <ol>
         <li>Run <strong>DakshNotch.exe</strong> — hover the top-center of your screen to open the panel; right-click for Settings or Quit.</li>
         <li>Click <strong>Ask</strong> and paste your Google Gemini API key when prompted (stored locally in <code>~/.notch_key</code>).</li>
-        <li>If Windows SmartScreen shows an unrecognized-app warning on first launch, select <strong>More info &rarr; Run anyway</strong>.</li>
+        <li>If Windows SmartScreen warns about an unrecognized publisher on first launch, click <strong>More info &rarr; Run anyway</strong>.</li>
       </ol>
     </section>
 
@@ -269,9 +522,49 @@
   </div>
 
   <script>
+    // Live clock inside the 3D notch preview
+    function updateClock() {
+      const el = document.getElementById("live-clock");
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      }).toLowerCase();
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // 3D tilt for the hero laptop screen
+    const laptop = document.getElementById("laptop");
+    document.addEventListener("mousemove", (e) => {
+      if (!laptop || window.innerWidth < 768) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 14;
+      const y = (e.clientY / window.innerHeight - 0.5) * -10;
+      laptop.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+
+    // 3D tilt for feature cards
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+        const y = ((e.clientY - rect.top) / rect.height - 0.5) * -12;
+        card.style.transform = `perspective(800px) rotateX(${y}deg) rotateY(${x}deg) translateY(-4px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+
+    // Copy SHA-256 hash
     function copyHash() {
       const hash = document.getElementById("sha").textContent.trim();
-      navigator.clipboard?.writeText(hash);
+      const btn = document.getElementById("copyBtn");
+      navigator.clipboard?.writeText(hash).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy Hash"), 1800);
+      });
     }
   </script>
 </body>
