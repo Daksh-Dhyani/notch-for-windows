@@ -7,17 +7,17 @@
   <title>Notch for Windows — Dynamic Island, Voice AI &amp; Focus Notch</title>
   <meta
     name="description"
-    content="Download Notch for Windows: a hoverable top-center workspace with Gemini voice commands, offline wake word detection, focus tools, media controls, and system rings."
+    content="Download Notch for Windows: a hoverable workspace with Gemini voice commands, offline wake word detection, focus tools, media controls, and system rings."
   />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#070910" />
+  <meta name="theme-color" content="#080a12" />
   <link rel="canonical" href="https://daksh-dhyani.github.io/notch-for-windows/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Notch for Windows — Dynamic Island &amp; Voice AI Notch" />
   <meta
     property="og:description"
-    content="A glowing, hoverable Windows notch with Gemini voice commands, offline wake word, focus tools, and media controls."
+    content="A glowing, interactive Windows notch with voice commands, focus tools, and media controls."
   />
   <meta property="og:url" content="https://daksh-dhyani.github.io/notch-for-windows/" />
 
@@ -48,16 +48,15 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #070910;
-      --surface: rgba(17, 21, 34, 0.76);
-      --surface-light: rgba(255, 255, 255, 0.045);
-      --line: rgba(255, 255, 255, 0.09);
+      --bg: #080a12;
+      --panel: rgba(18, 23, 39, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
       --text: #f7f8fc;
-      --muted: #a1abc0;
-      --blue: #72aaff;
-      --cyan: #77e5f5;
-      --purple: #a68cff;
-      --green: #9cf3be;
+      --muted: #a0abc0;
+      --blue: #78a9ff;
+      --cyan: #83e8f3;
+      --purple: #ac91ff;
+      --green: #90efb5;
     }
 
     * {
@@ -71,11 +70,12 @@
     body {
       position: relative;
       isolation: isolate;
+      min-width: 320px;
       min-height: 100vh;
       margin: 0;
       overflow-x: hidden;
       background:
-        radial-gradient(ellipse at 50% -16%, rgba(49, 94, 201, 0.18), transparent 46%),
+        radial-gradient(ellipse at 50% -20%, rgba(45, 86, 190, 0.2), transparent 48%),
         var(--bg);
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -91,128 +91,121 @@
     }
 
     ::selection {
-      color: white;
-      background: rgba(91, 145, 255, 0.45);
+      color: #fff;
+      background: rgba(94, 145, 255, 0.45);
     }
 
-    .ambient-layer {
+    .background {
       position: fixed;
-      z-index: -1;
+      z-index: 0;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
     }
 
-    .ambient-layer::before {
+    .background::before {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(111, 150, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(111, 150, 255, 0.055) 1px, transparent 1px);
+        linear-gradient(rgba(122, 157, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 157, 255, 0.055) 1px, transparent 1px);
       background-size: 58px 58px;
       content: "";
       opacity: 0.55;
-      mask-image: linear-gradient(to bottom, #000 0%, transparent 76%);
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 76%);
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
     }
 
-    .ambient-layer::after {
+    .background::after {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 18% 30%, rgba(65, 111, 255, 0.09), transparent 25%),
-        radial-gradient(circle at 84% 69%, rgba(154, 91, 255, 0.085), transparent 24%);
+        radial-gradient(circle at 12% 36%, rgba(63, 116, 255, 0.1), transparent 24%),
+        radial-gradient(circle at 88% 72%, rgba(155, 89, 255, 0.1), transparent 26%);
       content: "";
     }
 
-    .ambient-orb {
+    .glow-orb {
       position: absolute;
-      width: 420px;
-      height: 420px;
+      width: 390px;
+      height: 390px;
       border-radius: 50%;
       filter: blur(115px);
       opacity: 0.18;
-      animation: orb-drift 12s ease-in-out infinite alternate;
+      animation: drift 12s ease-in-out infinite alternate;
     }
 
-    .ambient-orb--blue {
+    .glow-orb--blue {
       top: -230px;
-      left: 33%;
-      background: #3479ff;
+      left: 28%;
+      background: #337bff;
     }
 
-    .ambient-orb--purple {
-      right: -250px;
-      bottom: 8%;
-      background: #7d4bff;
+    .glow-orb--purple {
+      right: -230px;
+      bottom: 4%;
+      background: #784dff;
       animation-delay: -5s;
     }
 
-    @keyframes orb-drift {
-      from {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
+    @keyframes drift {
       to {
-        transform: translate3d(12px, 24px, 0) scale(1.08);
+        transform: translate(16px, 24px) scale(1.08);
       }
     }
 
     .site-shell {
       position: relative;
       z-index: 1;
-      width: min(1220px, 100%);
+      width: min(1200px, 100%);
       margin: 0 auto;
-      padding: 20px clamp(18px, 4vw, 48px) 48px;
+      padding: 0 clamp(18px, 4vw, 48px) 40px;
     }
 
-    /* Header */
+    /* Navigation */
     .topbar {
       display: flex;
+      min-height: 78px;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 8px 0 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+      gap: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       color: var(--text);
       text-decoration: none;
     }
 
-    .brand-icon {
+    .brand-mark {
       position: relative;
       display: grid;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       place-items: center;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.19);
       border-radius: 14px;
-      background:
-        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.34), transparent 32%),
-        linear-gradient(145deg, #3478ff, #7a51e9);
-      box-shadow: 0 7px 24px rgba(70, 111, 255, 0.26);
+      background: linear-gradient(145deg, #468bff, #7554e9);
+      box-shadow: 0 8px 25px rgba(73, 111, 255, 0.28);
     }
 
-    .brand-icon::before {
-      width: 25px;
+    .brand-mark::before {
+      width: 23px;
       height: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.17);
       border-top: 0;
-      border-radius: 0 0 9px 9px;
+      border-radius: 0 0 8px 8px;
       background: #05070c;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
       content: "";
     }
 
-    .brand-icon::after {
+    .brand-mark::after {
       position: absolute;
-      top: 15px;
-      right: 13px;
+      top: 14px;
+      right: 12px;
       width: 4px;
       height: 4px;
       border-radius: 50%;
@@ -221,66 +214,68 @@
       content: "";
     }
 
-    .brand-wordmark {
+    .brand-name {
       display: block;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.1em;
-      line-height: 1.2;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
     }
 
-    .brand-wordmark small {
+    .brand-name small {
       display: block;
       margin-top: 4px;
       color: var(--muted);
       font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
     }
 
-    .topbar-right {
+    .nav-links {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: clamp(15px, 2.5vw, 30px);
     }
 
-    .os-pill {
-      padding: 7px 11px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.035);
-      color: #c2cbe0;
-      font-size: 11px;
-      font-weight: 650;
-      white-space: nowrap;
-    }
-
-    .github-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: #e3e8f5;
-      font-size: 13px;
-      font-weight: 650;
+    .nav-links > a:not(.nav-download) {
+      color: #b5bfd1;
+      font-size: 12px;
+      font-weight: 600;
       text-decoration: none;
       transition: color 0.2s ease;
     }
 
-    .github-link:hover {
+    .nav-links > a:not(.nav-download):hover {
       color: var(--cyan);
+    }
+
+    .nav-download {
+      padding: 9px 14px;
+      border: 1px solid rgba(132, 168, 255, 0.24);
+      border-radius: 11px;
+      background: rgba(80, 126, 255, 0.13);
+      color: #e8efff;
+      font-size: 11px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-download:hover {
+      transform: translateY(-2px);
+      background: rgba(80, 126, 255, 0.24);
     }
 
     /* Hero */
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
       align-items: center;
-      gap: clamp(38px, 5vw, 72px);
-      padding: 62px 0 76px;
+      gap: clamp(35px, 5vw, 72px);
+      padding: 67px 0 78px;
     }
 
     .hero-copy {
-      max-width: 570px;
+      max-width: 550px;
     }
 
     .eyebrow {
@@ -288,89 +283,87 @@
       align-items: center;
       gap: 9px;
       padding: 7px 12px;
-      border: 1px solid rgba(115, 164, 255, 0.22);
+      border: 1px solid rgba(121, 164, 255, 0.22);
       border-radius: 999px;
-      background: rgba(80, 130, 255, 0.075);
-      color: #c8dcff;
+      background: rgba(75, 124, 255, 0.08);
+      color: #c9ddff;
       font-size: 10px;
       font-weight: 750;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
     }
 
     .eyebrow-dot {
       width: 7px;
       height: 7px;
-      flex: 0 0 auto;
       border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px rgba(119, 229, 245, 0.9);
+      background: var(--green);
+      box-shadow: 0 0 11px rgba(144, 239, 181, 0.9);
     }
 
     .hero h1 {
       margin: 22px 0 18px;
-      font-size: clamp(3.2rem, 6.4vw, 5.15rem);
+      font-size: clamp(3.1rem, 6.2vw, 4.8rem);
       font-weight: 800;
       letter-spacing: -0.075em;
       line-height: 0.99;
     }
 
     .hero h1 span {
-      background: linear-gradient(100deg, #fff 3%, #9dbfff 48%, #9b83ff 100%);
+      background: linear-gradient(100deg, #fff 5%, #a6c5ff 50%, #ad91ff 100%);
       background-clip: text;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .hero-lead {
-      max-width: 535px;
+    .hero-description {
+      max-width: 510px;
       margin: 0;
       color: var(--muted);
-      font-size: clamp(1rem, 1.3vw, 1.1rem);
-      line-height: 1.75;
+      font-size: 15px;
+      line-height: 1.8;
     }
 
-    .hero-points {
+    .hero-highlights {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 17px;
-      margin-top: 22px;
-      color: #d0d8e8;
-      font-size: 12px;
-      font-weight: 600;
+      gap: 10px 18px;
+      margin-top: 20px;
+      color: #d8e0ef;
+      font-size: 11px;
+      font-weight: 650;
     }
 
-    .hero-point {
+    .hero-highlight {
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
 
-    .hero-point-icon {
+    .hero-highlight span {
       font-size: 15px;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 12px;
-      margin-top: 29px;
+      margin-top: 28px;
     }
 
-    .btn {
+    .button {
       position: relative;
       display: inline-flex;
-      min-height: 50px;
+      min-height: 51px;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 12px 19px;
+      padding: 11px 17px;
       overflow: hidden;
       border: 1px solid transparent;
       border-radius: 14px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 750;
       text-decoration: none;
       transition:
         transform 0.2s ease,
@@ -379,160 +372,143 @@
         background 0.2s ease;
     }
 
-    .btn:focus-visible,
-    .github-link:focus-visible,
-    .brand:focus-visible {
+    .button:focus-visible,
+    .brand:focus-visible,
+    .nav-links a:focus-visible,
+    .notch-demo:focus-visible {
       outline: 2px solid var(--cyan);
       outline-offset: 4px;
     }
 
-    .btn-primary {
+    .button-primary {
       color: #fff;
-      background: linear-gradient(135deg, #4d91ff, #5265ed 58%, #7956e9);
+      background: linear-gradient(135deg, #4d93ff, #5067ef 60%, #7954e9);
       box-shadow:
-        0 11px 32px rgba(65, 108, 255, 0.27),
+        0 11px 30px rgba(65, 108, 255, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
-    .btn-primary::after {
-      position: absolute;
-      top: -80%;
-      left: -25%;
-      width: 38%;
-      height: 260%;
-      transform: rotate(24deg);
-      background: rgba(255, 255, 255, 0.12);
-      content: "";
-      transition: left 0.4s ease;
-    }
-
-    .btn-primary:hover::after {
-      left: 115%;
-    }
-
-    .btn-primary:hover {
+    .button-primary:hover {
       transform: translateY(-3px);
       box-shadow:
-        0 16px 38px rgba(65, 108, 255, 0.4),
+        0 16px 38px rgba(65, 108, 255, 0.42),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    .btn-secondary {
-      border-color: var(--line);
+    .button-secondary {
+      border-color: var(--border);
       background: rgba(255, 255, 255, 0.045);
       color: #edf1fb;
       backdrop-filter: blur(12px);
     }
 
-    .btn-secondary:hover {
+    .button-secondary:hover {
       transform: translateY(-3px);
       border-color: rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.075);
     }
 
-    .btn-icon {
+    .button-icon {
       display: grid;
       width: 25px;
       height: 25px;
-      flex: 0 0 auto;
       place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.23);
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.13);
       font-size: 16px;
       line-height: 1;
     }
 
-    .download-meta {
-      margin: 12px 0 0;
-      color: #78849b;
-      font-size: 11px;
+    .download-note {
+      margin: 11px 0 0;
+      color: #78849a;
+      font-size: 10px;
     }
 
-    /* 3D laptop preview */
-    .visual-wrap {
+    /* Laptop preview */
+    .hero-art {
       position: relative;
       width: 100%;
-      max-width: 650px;
+      max-width: 660px;
       margin-left: auto;
-      padding: 8px 8px 14px;
+      padding: 10px 8px 15px;
     }
 
-    .visual-wrap::before {
+    .hero-art::before {
       position: absolute;
       z-index: -1;
-      inset: 12% 10% 9%;
+      inset: 12% 10% 10%;
       border-radius: 50%;
-      background: linear-gradient(130deg, rgba(51, 127, 255, 0.42), rgba(139, 83, 255, 0.32));
+      background: linear-gradient(130deg, rgba(56, 126, 255, 0.42), rgba(145, 79, 255, 0.32));
       content: "";
-      filter: blur(65px);
+      filter: blur(68px);
     }
 
-    .visual-caption {
+    .preview-label {
       display: flex;
       width: fit-content;
       align-items: center;
       gap: 8px;
-      margin: 0 0 14px 8%;
+      margin: 0 auto 15px;
       color: #aebbd2;
       font-size: 9px;
-      font-weight: 750;
+      font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
-    .caption-light {
+    .preview-label span {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #77edb5;
-      box-shadow: 0 0 11px rgba(119, 237, 181, 0.85);
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
     }
 
-    .visual-stage {
+    .laptop-stage {
       position: relative;
-      perspective: 1250px;
+      perspective: 1300px;
     }
 
-    .screen-shell {
+    .laptop-frame {
       position: relative;
-      padding: 8px;
+      padding: 9px;
       transform: rotateX(4deg) rotateY(-6deg);
       transform-style: preserve-3d;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 28px;
-      background:
-        linear-gradient(145deg, #68748d 0%, #202838 8%, #111723 22%, #080b11 100%);
+      border-radius: 27px;
+      background: linear-gradient(145deg, #69758d 0%, #202838 9%, #111723 25%, #080b11 100%);
       box-shadow:
-        0 34px 75px rgba(0, 0, 0, 0.62),
-        0 0 0 1px rgba(110, 159, 255, 0.16),
-        0 0 55px rgba(71, 123, 255, 0.13),
+        0 34px 76px rgba(0, 0, 0, 0.62),
+        0 0 0 1px rgba(103, 152, 255, 0.14),
+        0 0 56px rgba(71, 123, 255, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.32);
-      transition: transform 0.2s ease-out;
+      transition: transform 0.18s ease-out;
       will-change: transform;
     }
 
-    .screen-shell::after {
+    .laptop-frame::after {
       position: absolute;
-      z-index: 5;
+      z-index: 10;
       inset: 1px;
       border: 1px solid rgba(255, 255, 255, 0.055);
-      border-radius: 27px;
+      border-radius: 26px;
       content: "";
       pointer-events: none;
     }
 
     .screen {
       position: relative;
-      height: clamp(280px, 34vw, 380px);
+      height: clamp(290px, 34vw, 380px);
       overflow: hidden;
       isolation: isolate;
-      border: 1px solid rgba(185, 205, 255, 0.12);
-      border-radius: 20px;
+      border: 1px solid rgba(185, 205, 255, 0.13);
+      border-radius: 19px;
       background:
-        radial-gradient(ellipse at 76% 26%, rgba(69, 112, 226, 0.48), transparent 35%),
-        radial-gradient(ellipse at 12% 85%, rgba(68, 55, 173, 0.35), transparent 36%),
-        linear-gradient(145deg, #141c32 0%, #101729 47%, #080d18 100%);
+        radial-gradient(ellipse at 74% 25%, rgba(67, 117, 235, 0.48), transparent 35%),
+        radial-gradient(ellipse at 12% 86%, rgba(79, 57, 182, 0.38), transparent 38%),
+        linear-gradient(145deg, #17223b 0%, #101729 48%, #080d18 100%);
     }
 
     .screen::before {
@@ -540,8 +516,8 @@
       z-index: 0;
       inset: 0;
       background:
-        linear-gradient(135deg, transparent 36%, rgba(255, 255, 255, 0.035) 36.2%, transparent 36.6%),
-        radial-gradient(ellipse at 62% 88%, rgba(64, 150, 255, 0.2), transparent 46%);
+        linear-gradient(136deg, transparent 35%, rgba(255, 255, 255, 0.035) 35.2%, transparent 35.6%),
+        radial-gradient(ellipse at 58% 90%, rgba(62, 145, 255, 0.21), transparent 46%);
       content: "";
       pointer-events: none;
     }
@@ -549,12 +525,12 @@
     .screen::after {
       position: absolute;
       z-index: 0;
-      top: -100px;
-      right: -85px;
-      width: 290px;
-      height: 290px;
+      top: -115px;
+      right: -105px;
+      width: 300px;
+      height: 300px;
       transform: rotate(-28deg);
-      border: 1px solid rgba(173, 197, 255, 0.12);
+      border: 1px solid rgba(173, 197, 255, 0.14);
       border-radius: 46%;
       box-shadow:
         0 0 0 25px rgba(173, 197, 255, 0.025),
@@ -563,37 +539,31 @@
       pointer-events: none;
     }
 
-    .screen-art {
+    .desktop-topbar {
       position: absolute;
-      z-index: 1;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .desktop-topline {
-      position: absolute;
-      top: 14px;
+      z-index: 2;
+      top: 13px;
       right: 17px;
       left: 17px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: rgba(233, 240, 255, 0.68);
-      font-size: 9px;
-      font-weight: 700;
+      color: rgba(232, 240, 255, 0.67);
+      font-size: 8px;
+      font-weight: 750;
       letter-spacing: 0.1em;
     }
 
-    .window-dots {
+    .desktop-dots {
       display: flex;
       gap: 5px;
     }
 
-    .window-dots i {
+    .desktop-dots i {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(208, 220, 255, 0.38);
+      background: rgba(218, 226, 255, 0.42);
     }
 
     .desktop-status {
@@ -602,79 +572,77 @@
       gap: 9px;
     }
 
-    .desktop-status .wifi {
-      color: #b8d9ff;
-      font-size: 11px;
-    }
-
-    .desktop-content {
-      position: absolute;
-      right: 25px;
-      bottom: 55px;
-      left: 25px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 14px;
+    .desktop-status b {
+      color: #d6f8e5;
+      font-size: 9px;
     }
 
     .desktop-copy {
+      position: absolute;
+      z-index: 2;
+      bottom: 66px;
+      left: 28px;
       max-width: 260px;
     }
 
-    .desktop-overline {
+    .desktop-copy > span {
       display: block;
-      margin-bottom: 10px;
-      color: #a4c8ff;
+      margin-bottom: 9px;
+      color: #a6caff;
       font-size: 8px;
       font-weight: 800;
-      letter-spacing: 0.17em;
+      letter-spacing: 0.15em;
     }
 
     .desktop-copy strong {
       display: block;
-      font-size: clamp(26px, 3.3vw, 38px);
+      color: #fff;
+      font-size: clamp(24px, 3vw, 34px);
       font-weight: 750;
       letter-spacing: -0.06em;
       line-height: 1.05;
     }
 
     .desktop-copy strong em {
-      color: #abc6ff;
+      color: #abc7ff;
       font-style: normal;
     }
 
-    .desktop-caption {
+    .desktop-copy small {
       display: block;
-      margin-top: 11px;
-      color: rgba(218, 229, 255, 0.56);
+      margin-top: 10px;
+      color: rgba(218, 229, 255, 0.58);
       font-size: 8px;
       font-weight: 650;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.06em;
     }
 
-    .desktop-focus-card {
+    .desktop-widget {
+      position: absolute;
+      z-index: 2;
+      right: 19px;
+      bottom: 69px;
       display: flex;
-      min-width: 176px;
+      min-width: 154px;
       align-items: center;
-      gap: 11px;
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 15px;
-      background: rgba(12, 18, 33, 0.65);
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      background: rgba(12, 18, 33, 0.7);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
     }
 
     .focus-ring {
       position: relative;
       display: grid;
-      width: 42px;
-      height: 42px;
+      width: 39px;
+      height: 39px;
       flex: 0 0 auto;
       place-items: center;
       border-radius: 50%;
-      background: conic-gradient(var(--cyan) 0 72%, rgba(255, 255, 255, 0.13) 72% 100%);
+      background: conic-gradient(var(--cyan) 0 72%, rgba(255, 255, 255, 0.15) 72% 100%);
     }
 
     .focus-ring::after {
@@ -688,39 +656,39 @@
     .focus-ring span {
       position: relative;
       z-index: 1;
-      color: #e9f5ff;
-      font-size: 11px;
+      color: #eaf7ff;
+      font-size: 10px;
       font-weight: 800;
     }
 
-    .focus-card-copy small,
-    .focus-card-copy strong,
-    .focus-card-copy span {
+    .widget-copy small,
+    .widget-copy strong,
+    .widget-copy span {
       display: block;
     }
 
-    .focus-card-copy small {
-      color: #94a6c5;
+    .widget-copy small {
+      color: #93a5c4;
       font-size: 7px;
       font-weight: 800;
-      letter-spacing: 0.13em;
+      letter-spacing: 0.12em;
     }
 
-    .focus-card-copy strong {
-      margin-top: 3px;
-      color: #f4f7ff;
-      font-size: 10px;
-    }
-
-    .focus-card-copy span {
+    .widget-copy strong {
       margin-top: 2px;
-      color: #92a0b9;
+      color: #f2f5ff;
+      font-size: 9px;
+    }
+
+    .widget-copy span {
+      color: #91a0bb;
       font-size: 8px;
     }
 
     .desktop-dock {
       position: absolute;
-      bottom: 12px;
+      z-index: 2;
+      bottom: 11px;
       left: 50%;
       display: flex;
       align-items: center;
@@ -729,9 +697,9 @@
       transform: translateX(-50%);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 12px;
-      background: rgba(9, 13, 23, 0.52);
+      background: rgba(9, 13, 23, 0.58);
       box-shadow: 0 7px 20px rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(15px);
+      backdrop-filter: blur(14px);
     }
 
     .dock-icon {
@@ -758,49 +726,45 @@
       background: linear-gradient(145deg, #e7ecff, #8b9cbb);
     }
 
-    /* Interactive notch in the laptop preview */
-    .notch {
+    /* Interactive notch in the screen preview */
+    .notch-demo {
       position: absolute;
-      z-index: 4;
+      z-index: 5;
       top: 0;
       left: 50%;
       display: flex;
-      width: 186px;
+      width: 190px;
       height: 43px;
       flex-direction: column;
       align-items: stretch;
       padding: 0 13px 9px;
       transform: translateX(-50%) translateZ(30px);
       overflow: hidden;
-      border: 1px solid rgba(111, 159, 255, 0.45);
+      border: 1px solid rgba(111, 159, 255, 0.47);
       border-top: 0;
       border-radius: 0 0 20px 20px;
       background: linear-gradient(180deg, #030407, #070910);
       box-shadow:
-        0 12px 35px rgba(28, 88, 214, 0.32),
+        0 12px 34px rgba(28, 88, 214, 0.34),
         inset 0 -1px 0 rgba(255, 255, 255, 0.08);
       color: #fff;
       cursor: pointer;
       text-align: left;
       transition:
-        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
         border-radius 0.3s ease,
         box-shadow 0.3s ease;
     }
 
-    .notch:focus-visible {
-      outline: 2px solid var(--cyan);
-      outline-offset: 3px;
-    }
-
-    .notch.is-open,
-    .notch:focus-visible {
-      width: min(370px, calc(100% - 26px));
-      height: 174px;
-      border-radius: 0 0 23px 23px;
+    .notch-demo.is-open,
+    .notch-demo:hover,
+    .notch-demo:focus-visible {
+      width: min(360px, calc(100% - 24px));
+      height: 166px;
+      border-radius: 0 0 22px 22px;
       box-shadow:
-        0 18px 45px rgba(36, 96, 225, 0.42),
+        0 18px 45px rgba(36, 96, 225, 0.44),
         inset 0 -1px 0 rgba(255, 255, 255, 0.1);
     }
 
@@ -809,7 +773,7 @@
       min-height: 42px;
       align-items: center;
       justify-content: space-between;
-      gap: 15px;
+      gap: 12px;
       font-size: 10px;
       font-weight: 750;
     }
@@ -819,18 +783,17 @@
       letter-spacing: 0.04em;
     }
 
-    .notch-live-status {
+    .notch-status {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      color: #b9c5d8;
+      gap: 8px;
+      color: #c6d1e3;
       font-size: 9px;
       white-space: nowrap;
     }
 
-    .notch-live-status b {
+    .notch-status b {
       color: var(--green);
-      font-weight: 750;
     }
 
     .voice-bars {
@@ -845,7 +808,7 @@
       height: 5px;
       border-radius: 3px;
       background: var(--cyan);
-      box-shadow: 0 0 5px rgba(119, 229, 245, 0.55);
+      box-shadow: 0 0 5px rgba(131, 232, 243, 0.65);
     }
 
     .voice-bars i:nth-child(2) {
@@ -864,7 +827,7 @@
       display: grid;
       width: 100%;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: minmax(68px, 1fr) 24px;
+      grid-template-rows: minmax(65px, 1fr) 23px;
       gap: 7px;
       padding-top: 2px;
       opacity: 0;
@@ -876,77 +839,68 @@
         visibility 0s linear 0.2s;
     }
 
-    .notch.is-open .notch-panel,
-    .notch:focus-visible .notch-panel {
+    .notch-demo.is-open .notch-panel,
+    .notch-demo:hover .notch-panel,
+    .notch-demo:focus-visible .notch-panel {
       opacity: 1;
       transform: translateY(0);
       visibility: visible;
       transition-delay: 0s;
     }
 
-    .notch-widget {
+    .notch-tile {
       display: flex;
       min-width: 0;
       flex-direction: column;
       justify-content: center;
       padding: 8px 10px;
       border: 1px solid rgba(255, 255, 255, 0.075);
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(29, 37, 58, 0.9), rgba(17, 22, 35, 0.95));
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(29, 37, 58, 0.95), rgba(17, 22, 35, 0.96));
     }
 
-    .widget-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #93a5c3;
+    .notch-tile-label {
+      color: #9aaac5;
       font-size: 7px;
       font-weight: 800;
       letter-spacing: 0.12em;
     }
 
-    .widget-heading b {
-      color: #9debc4;
-      font-size: 7px;
-    }
-
-    .notch-widget strong {
+    .notch-tile strong {
       margin-top: 3px;
       color: #fff;
-      font-size: 18px;
-      letter-spacing: -0.04em;
-      line-height: 1.1;
+      font-size: 16px;
+      line-height: 1.15;
     }
 
-    .notch-widget small {
+    .notch-tile small {
       margin-top: 3px;
       overflow: hidden;
-      color: #9aa9c1;
+      color: #a2aec3;
       font-size: 8px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .notch-status-row {
+    .notch-footer {
       display: flex;
       grid-column: 1 / -1;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 0 3px;
-      color: #a4b1c8;
+      color: #aab6cb;
       font-size: 7px;
       font-weight: 750;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       white-space: nowrap;
     }
 
-    .notch-status-row b {
-      color: #eaf0ff;
-      font-weight: 750;
+    .notch-footer b {
+      color: #edf2ff;
     }
 
-    .preview-indicator {
+    .status-light {
       display: inline-block;
       width: 5px;
       height: 5px;
@@ -957,35 +911,17 @@
       vertical-align: 1px;
     }
 
-    @media (hover: hover) {
-      .notch:hover {
-        width: min(370px, calc(100% - 26px));
-        height: 174px;
-        border-radius: 0 0 23px 23px;
-        box-shadow:
-          0 18px 45px rgba(36, 96, 225, 0.42),
-          inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-      }
-
-      .notch:hover .notch-panel {
-        opacity: 1;
-        transform: translateY(0);
-        visibility: visible;
-        transition-delay: 0s;
-      }
-    }
-
     .laptop-base {
       position: relative;
       width: 108%;
       height: 16px;
       margin: -1px 0 0 -4%;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-top-color: rgba(255, 255, 255, 0.32);
-      border-radius: 0 0 20px 20px;
-      background: linear-gradient(180deg, #414b5e 0%, #1d2533 37%, #0d1119 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      border-radius: 0 0 19px 19px;
+      background: linear-gradient(180deg, #424c60 0%, #1d2533 38%, #0d1119 100%);
       box-shadow:
-        0 18px 35px rgba(0, 0, 0, 0.55),
+        0 18px 36px rgba(0, 0, 0, 0.56),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
@@ -1001,34 +937,34 @@
       content: "";
     }
 
-    /* Floating doodles */
+    /* Floating emoji doodles */
     .float-card {
       position: absolute;
-      z-index: 6;
+      z-index: 7;
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 15px;
-      background: rgba(17, 23, 38, 0.83);
+      border-radius: 14px;
+      background: rgba(17, 23, 38, 0.86);
       box-shadow:
-        0 14px 35px rgba(0, 0, 0, 0.3),
+        0 14px 34px rgba(0, 0, 0, 0.32),
         0 0 22px rgba(95, 137, 255, 0.13);
-      backdrop-filter: blur(15px);
-      animation: float-card 5s ease-in-out infinite;
+      backdrop-filter: blur(14px);
+      animation: float 5s ease-in-out infinite;
       pointer-events: none;
     }
 
     .float-card--voice {
       top: 25%;
-      left: -28px;
+      left: -25px;
     }
 
     .float-card--focus {
-      right: -18px;
+      right: -20px;
       bottom: 17%;
-      animation-delay: -2.4s;
+      animation-delay: -2.5s;
     }
 
     .float-emoji {
@@ -1051,7 +987,7 @@
 
     .float-copy strong {
       color: #f3f6ff;
-      font-size: 10px;
+      font-size: 9px;
     }
 
     .float-copy small {
@@ -1062,28 +998,35 @@
 
     .sparkle {
       position: absolute;
-      z-index: 5;
-      color: #c8d9ff;
-      text-shadow: 0 0 12px rgba(121, 166, 255, 0.8);
-      animation: sparkle 3.2s ease-in-out infinite;
+      z-index: 6;
+      color: #d5e1ff;
+      font-size: 20px;
+      text-shadow: 0 0 12px rgba(121, 166, 255, 0.85);
+      animation: sparkle 3s ease-in-out infinite;
       pointer-events: none;
     }
 
     .sparkle--one {
       top: 12%;
-      right: 12%;
-      font-size: 20px;
+      right: 11%;
     }
 
     .sparkle--two {
       right: 5%;
-      bottom: 39%;
-      color: #c9a9ff;
+      bottom: 40%;
+      color: #d0b6ff;
       font-size: 14px;
       animation-delay: -1.4s;
     }
 
-    @keyframes float-card {
+    .preview-caption {
+      margin: 14px 0 0;
+      color: #78849a;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    @keyframes float {
       0%, 100% {
         transform: translateY(0);
       }
@@ -1094,8 +1037,8 @@
 
     @keyframes sparkle {
       0%, 100% {
-        opacity: 0.45;
-        transform: scale(0.85) rotate(-12deg);
+        opacity: 0.5;
+        transform: scale(0.86) rotate(-10deg);
       }
       50% {
         opacity: 1;
@@ -1103,20 +1046,20 @@
       }
     }
 
-    /* Features */
+    /* Feature cards */
     .features {
-      padding: 22px 0 72px;
+      padding: 18px 0 76px;
     }
 
     .section-heading {
-      max-width: 620px;
+      max-width: 630px;
       margin: 0 auto 28px;
       text-align: center;
     }
 
     .section-kicker {
-      color: #9ebeff;
-      font-size: 10px;
+      color: #a5c4ff;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.17em;
       text-transform: uppercase;
@@ -1124,16 +1067,16 @@
 
     .section-heading h2 {
       margin: 9px 0 8px;
-      font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+      font-size: clamp(1.8rem, 3.8vw, 2.5rem);
       font-weight: 750;
       letter-spacing: -0.055em;
-      line-height: 1.13;
+      line-height: 1.15;
     }
 
     .section-heading p {
       margin: 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .feature-grid {
@@ -1144,31 +1087,29 @@
 
     .feature-card {
       position: relative;
-      min-height: 230px;
-      padding: 22px 20px;
+      min-height: 218px;
+      padding: 20px;
       overflow: hidden;
       transform-style: preserve-3d;
-      border: 1px solid var(--line);
-      border-radius: 19px;
-      background:
-        linear-gradient(145deg, rgba(24, 29, 44, 0.78), rgba(12, 15, 24, 0.86));
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(24, 29, 44, 0.8), rgba(12, 15, 24, 0.88));
+      box-shadow: 0 15px 36px rgba(0, 0, 0, 0.23);
       transition:
         border-color 0.25s ease,
-        box-shadow 0.25s ease,
-        background 0.25s ease;
+        box-shadow 0.25s ease;
     }
 
     .feature-card::before {
       position: absolute;
       top: -75px;
       right: -70px;
-      width: 155px;
-      height: 155px;
+      width: 150px;
+      height: 150px;
       border-radius: 50%;
-      background: rgba(80, 124, 255, 0.18);
+      background: rgba(80, 124, 255, 0.2);
       content: "";
-      filter: blur(42px);
+      filter: blur(43px);
       opacity: 0;
       transition: opacity 0.3s ease;
       pointer-events: none;
@@ -1177,7 +1118,7 @@
     .feature-card:hover {
       border-color: rgba(111, 159, 255, 0.38);
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.31),
+        0 18px 40px rgba(0, 0, 0, 0.3),
         0 0 24px rgba(72, 121, 255, 0.08);
     }
 
@@ -1185,72 +1126,119 @@
       opacity: 1;
     }
 
-    .feature-top {
+    .feature-card-top {
+      position: relative;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
     }
 
     .feature-icon {
       display: grid;
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       place-items: center;
-      border: 1px solid rgba(125, 163, 255, 0.24);
+      transform: translateZ(16px);
+      border: 1px solid rgba(125, 163, 255, 0.25);
       border-radius: 14px;
-      background: linear-gradient(145deg, rgba(71, 121, 255, 0.17), rgba(136, 90, 255, 0.12));
-      font-size: 21px;
-      transform: translateZ(18px);
+      background: linear-gradient(145deg, rgba(71, 121, 255, 0.18), rgba(136, 90, 255, 0.13));
+      font-size: 20px;
     }
 
     .feature-number {
-      color: rgba(190, 203, 229, 0.42);
-      font-size: 10px;
+      color: rgba(190, 203, 229, 0.45);
+      font-size: 9px;
       font-weight: 750;
       letter-spacing: 0.12em;
     }
 
     .feature-card h3 {
       position: relative;
-      margin: 20px 0 8px;
-      font-size: 15px;
+      margin: 18px 0 7px;
+      transform: translateZ(11px);
+      font-size: 14px;
       font-weight: 750;
       letter-spacing: -0.02em;
-      transform: translateZ(12px);
     }
 
     .feature-card p {
       position: relative;
       margin: 0;
+      transform: translateZ(7px);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.75;
-      transform: translateZ(8px);
     }
 
-    /* Bottom call to action */
-    .bottom-cta {
+    /* How it works */
+    .how-it-works {
+      padding: 5px 0 72px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(18, 23, 39, 0.58);
+    }
+
+    .step-number {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(121, 164, 255, 0.25);
+      border-radius: 10px;
+      background: rgba(75, 124, 255, 0.13);
+      color: #c9ddff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .step-card h3 {
+      margin: 1px 0 4px;
+      font-size: 12px;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    /* Closing download panel */
+    .download-panel {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 28px;
-      padding: 30px clamp(22px, 4vw, 42px);
+      gap: 25px;
+      padding: 29px clamp(21px, 4vw, 40px);
       overflow: hidden;
       border: 1px solid rgba(129, 160, 255, 0.2);
-      border-radius: 24px;
+      border-radius: 22px;
       background:
-        radial-gradient(ellipse at 88% 8%, rgba(100, 100, 255, 0.19), transparent 35%),
-        linear-gradient(110deg, rgba(28, 43, 76, 0.79), rgba(18, 19, 35, 0.82));
+        radial-gradient(ellipse at 88% 7%, rgba(100, 100, 255, 0.2), transparent 36%),
+        linear-gradient(110deg, rgba(28, 43, 76, 0.8), rgba(18, 19, 35, 0.84));
       box-shadow:
         0 22px 55px rgba(0, 0, 0, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
-    .bottom-cta::after {
+    .download-panel::after {
       position: absolute;
-      top: -90px;
+      top: -95px;
       right: 22%;
       width: 200px;
       height: 200px;
@@ -1261,44 +1249,40 @@
       pointer-events: none;
     }
 
-    .cta-copy,
-    .cta-action {
+    .download-panel-copy,
+    .download-panel-action {
       position: relative;
       z-index: 1;
     }
 
-    .cta-copy h2 {
-      margin: 7px 0 7px;
-      font-size: clamp(1.55rem, 3vw, 2.2rem);
+    .download-panel h2 {
+      margin: 7px 0 6px;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
       font-weight: 750;
       letter-spacing: -0.05em;
       line-height: 1.12;
     }
 
-    .cta-copy p {
-      max-width: 560px;
+    .download-panel p {
+      max-width: 550px;
       margin: 0;
       color: #b1bdd2;
-      font-size: 12px;
-    }
-
-    .cta-action {
-      flex: 0 0 auto;
+      font-size: 11px;
     }
 
     footer {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 7px;
-      margin-top: 34px;
-      color: #758199;
-      font-size: 11px;
+      gap: 8px;
+      margin-top: 31px;
+      color: #77839a;
+      font-size: 10px;
       text-align: center;
     }
 
     footer a {
-      color: #b3c8f6;
+      color: #b7ccf7;
       text-decoration: none;
     }
 
@@ -1307,11 +1291,11 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 950px) {
       .hero {
         grid-template-columns: minmax(0, 1fr);
-        gap: 42px;
-        padding-top: 50px;
+        gap: 38px;
+        padding-top: 52px;
       }
 
       .hero-copy {
@@ -1319,167 +1303,147 @@
         text-align: center;
       }
 
-      .hero-lead {
+      .hero-description {
         margin-right: auto;
         margin-left: auto;
       }
 
-      .hero-points,
+      .hero-highlights,
       .hero-actions {
         justify-content: center;
       }
 
-      .visual-wrap {
+      .hero-art {
         margin: 0 auto;
       }
 
-      .visual-caption {
-        margin-right: auto;
-        margin-left: auto;
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 640px) {
-      .site-shell {
-        padding-right: 17px;
-        padding-left: 17px;
-      }
-
+    @media (max-width: 620px) {
       .topbar {
-        padding-bottom: 15px;
+        min-height: 68px;
       }
 
-      .os-pill {
+      .nav-links > a:not(.nav-download) {
         display: none;
       }
 
       .hero {
-        gap: 34px;
+        gap: 29px;
         padding-top: 42px;
-        padding-bottom: 56px;
+        padding-bottom: 55px;
       }
 
       .hero h1 {
-        font-size: clamp(2.85rem, 12vw, 4.2rem);
+        font-size: clamp(2.8rem, 11vw, 4rem);
       }
 
-      .hero-points {
+      .hero-highlights {
         gap: 9px 13px;
-        font-size: 11px;
+        font-size: 10px;
       }
 
-      .visual-wrap {
-        padding-right: 6px;
-        padding-left: 6px;
+      .hero-art {
+        padding-right: 5px;
+        padding-left: 5px;
       }
 
-      .screen-shell {
+      .laptop-frame {
         padding: 6px;
-        border-radius: 23px;
-      }
-
-      .screen-shell::after {
         border-radius: 22px;
       }
 
-      .screen {
-        height: clamp(245px, 66vw, 330px);
-        border-radius: 17px;
+      .laptop-frame::after {
+        border-radius: 21px;
       }
 
-      .desktop-topline {
+      .screen {
+        height: clamp(250px, 70vw, 330px);
+        border-radius: 16px;
+      }
+
+      .desktop-topbar {
         top: 11px;
         right: 13px;
         left: 13px;
       }
 
-      .desktop-content {
-        right: 17px;
-        bottom: 51px;
-        left: 17px;
-      }
-
-      .desktop-focus-card {
-        display: none;
+      .desktop-copy {
+        bottom: 56px;
+        left: 18px;
       }
 
       .desktop-copy strong {
-        font-size: clamp(26px, 7vw, 34px);
+        font-size: clamp(23px, 7vw, 31px);
+      }
+
+      .desktop-widget {
+        display: none;
       }
 
       .float-card {
         gap: 7px;
-        padding: 8px 9px;
+        padding: 7px 8px;
       }
 
       .float-card--voice {
-        top: 20%;
+        top: 21%;
         left: -3px;
       }
 
       .float-card--focus {
         right: -3px;
-        bottom: 13%;
+        bottom: 14%;
       }
 
       .float-emoji {
-        width: 30px;
-        height: 30px;
+        width: 29px;
+        height: 29px;
         font-size: 15px;
       }
 
-      .sparkle--one {
-        top: 9%;
-        right: 7%;
-      }
-
       .features {
-        padding-top: 12px;
-        padding-bottom: 52px;
+        padding-bottom: 58px;
       }
 
       .feature-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 11px;
       }
 
       .feature-card {
-        min-height: 218px;
-        padding: 18px 16px;
+        min-height: 205px;
+        padding: 16px;
       }
 
       .feature-card h3 {
-        margin-top: 16px;
-        font-size: 14px;
+        font-size: 12px;
       }
 
       .feature-card p {
-        font-size: 11px;
+        font-size: 10px;
       }
 
-      .bottom-cta {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .download-panel {
         align-items: flex-start;
         flex-direction: column;
-        gap: 20px;
+        gap: 18px;
       }
     }
 
     @media (max-width: 420px) {
-      .brand-icon {
-        width: 40px;
-        height: 40px;
-      }
-
-      .github-link {
-        font-size: 12px;
-      }
-
       .hero-actions {
         flex-direction: column;
         align-items: stretch;
       }
 
-      .hero-actions .btn {
+      .hero-actions .button {
         width: 100%;
       }
 
@@ -1492,22 +1456,17 @@
       }
 
       .feature-card p {
-        font-size: 12px;
+        font-size: 11px;
+      }
+
+      .notch-demo.is-open,
+      .notch-demo:hover,
+      .notch-demo:focus-visible {
+        height: 165px;
       }
 
       .float-copy small {
         font-size: 7px;
-      }
-
-      .notch.is-open,
-      .notch:focus-visible {
-        height: 178px;
-      }
-
-      @media (hover: hover) {
-        .notch:hover {
-          height: 178px;
-        }
       }
     }
 
@@ -1525,7 +1484,7 @@
         transition-duration: 0.01ms !important;
       }
 
-      .screen-shell {
+      .laptop-frame {
         transform: none;
       }
     }
@@ -1533,27 +1492,33 @@
 </head>
 
 <body>
-  <div class="ambient-layer" aria-hidden="true">
-    <div class="ambient-orb ambient-orb--blue"></div>
-    <div class="ambient-orb ambient-orb--purple"></div>
+  <div class="background" aria-hidden="true">
+    <div class="glow-orb glow-orb--blue"></div>
+    <div class="glow-orb glow-orb--purple"></div>
   </div>
 
   <div class="site-shell" id="top">
     <header class="topbar">
       <a class="brand" href="#top" aria-label="Notch for Windows home">
-        <span class="brand-icon" aria-hidden="true"></span>
-        <span class="brand-wordmark">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">
           NOTCH
           <small>FOR WINDOWS</small>
         </span>
       </a>
 
-      <div class="topbar-right">
-        <span class="os-pill">Windows 10 &amp; 11 · 64-bit</span>
-        <a class="github-link" href="https://github.com/Daksh-Dhyani/notch-for-windows">
-          View on GitHub <span aria-hidden="true">↗</span>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com/Daksh-Dhyani/notch-for-windows">GitHub ↗</a>
+        <a
+          class="nav-download"
+          href="https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe"
+          download
+        >
+          Download app
         </a>
-      </div>
+      </nav>
     </header>
 
     <main>
@@ -1561,119 +1526,118 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            Desktop companion · v1.0.0
+            Version 1.0.0 · Windows 10 &amp; 11
           </div>
 
           <h1 id="hero-title">
-            A smarter spot<br />
-            on your <span>screen.</span>
+            A little notch.<br />
+            <span>A lot more flow.</span>
           </h1>
 
-          <p class="hero-lead">
-            Meet Notch for Windows: a hoverable top-center workspace with Gemini
-            voice commands, offline “Hey Notch” wake word detection, focus tools,
-            media controls, and live system rings.
+          <p class="hero-description">
+            Turn the top of your screen into a handy workspace. Use Gemini voice
+            commands, the offline “Hey Notch” wake word, focus tools, media
+            controls, and live system rings—all from one spot.
           </p>
 
-          <div class="hero-points" aria-label="Highlights">
-            <span class="hero-point"><span class="hero-point-icon" aria-hidden="true">🎙️</span> Gemini voice</span>
-            <span class="hero-point"><span class="hero-point-icon" aria-hidden="true">🗣️</span> Offline wake word</span>
-            <span class="hero-point"><span class="hero-point-icon" aria-hidden="true">⏱️</span> Focus tools</span>
+          <div class="hero-highlights" aria-label="Notch highlights">
+            <span class="hero-highlight"><span aria-hidden="true">🎙️</span> Voice AI</span>
+            <span class="hero-highlight"><span aria-hidden="true">⏱️</span> Focus tools</span>
+            <span class="hero-highlight"><span aria-hidden="true">🎵</span> Media controls</span>
           </div>
 
           <div class="hero-actions">
             <a
-              class="btn btn-primary"
+              class="button button-primary"
               href="https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe"
               download
             >
-              <span class="btn-icon" aria-hidden="true">↓</span>
+              <span class="button-icon" aria-hidden="true">↓</span>
               Download DakshNotch.exe
             </a>
 
-            <a class="btn btn-secondary" href="https://github.com/Daksh-Dhyani/notch-for-windows">
+            <a
+              class="button button-secondary"
+              href="https://github.com/Daksh-Dhyani/notch-for-windows"
+            >
               View source <span aria-hidden="true">↗</span>
             </a>
           </div>
 
-          <p class="download-meta">Free download · Windows 10/11 · 64-bit</p>
+          <p class="download-note">Free download · Windows 10/11 · 64-bit</p>
         </div>
 
-        <div class="visual-wrap">
-          <div class="visual-caption">
-            <span class="caption-light" aria-hidden="true"></span>
-            Interactive UI preview
+        <div class="hero-art">
+          <div class="preview-label">
+            <span aria-hidden="true"></span>
+            Interactive preview
           </div>
 
-          <div class="visual-stage" role="group" aria-label="Interactive preview of the Notch workspace">
-            <div class="screen-shell tilt-target" data-tilt>
+          <div class="laptop-stage">
+            <div class="laptop-frame" data-tilt="screen">
               <div class="screen">
-                <div class="screen-art" aria-hidden="true">
-                  <div class="desktop-topline">
-                    <span class="window-dots"><i></i><i></i><i></i></span>
-                    <span class="desktop-status">
-                      <span>DESKTOP PREVIEW</span>
-                      <span class="wifi">◔</span>
-                    </span>
-                  </div>
+                <div class="desktop-topbar" aria-hidden="true">
+                  <span class="desktop-dots"><i></i><i></i><i></i></span>
+                  <span class="desktop-status">
+                    <span>YOUR DESKTOP</span>
+                    <b>◔ &nbsp; 98%</b>
+                  </span>
+                </div>
 
-                  <div class="desktop-content">
-                    <div class="desktop-copy">
-                      <span class="desktop-overline">SPACE TO STAY IN FLOW</span>
-                      <strong>One small notch.<br /><em>A lot more focus.</em></strong>
-                      <span class="desktop-caption">YOUR DAY, WITHOUT THE APP HOPPING</span>
-                    </div>
+                <div class="desktop-copy" aria-hidden="true">
+                  <span>SPACE TO STAY IN FLOW</span>
+                  <strong>Make room<br />for <em>focus.</em></strong>
+                  <small>YOUR DAY, WITHOUT THE APP HOPPING</small>
+                </div>
 
-                    <div class="desktop-focus-card">
-                      <div class="focus-ring"><span>25</span></div>
-                      <div class="focus-card-copy">
-                        <small>FOCUS SESSION</small>
-                        <strong>Ready to begin</strong>
-                        <span>25 min Pomodoro</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="desktop-dock">
-                    <span class="dock-icon"></span>
-                    <span class="dock-icon"></span>
-                    <span class="dock-icon"></span>
-                    <span class="dock-icon"></span>
-                    <span class="dock-icon"></span>
+                <div class="desktop-widget" aria-hidden="true">
+                  <div class="focus-ring"><span>25</span></div>
+                  <div class="widget-copy">
+                    <small>FOCUS SESSION</small>
+                    <strong>Ready to begin</strong>
+                    <span>25 min Pomodoro</span>
                   </div>
                 </div>
 
+                <div class="desktop-dock" aria-hidden="true">
+                  <span class="dock-icon"></span>
+                  <span class="dock-icon"></span>
+                  <span class="dock-icon"></span>
+                  <span class="dock-icon"></span>
+                  <span class="dock-icon"></span>
+                </div>
+
                 <button
-                  class="notch"
+                  class="notch-demo"
                   id="notch-demo"
                   type="button"
-                  aria-label="Interactive Notch preview. Activate to keep the sample focus, voice assistant, and system status expanded."
+                  aria-label="Interactive Notch preview. Click to expand the sample focus, voice assistant, and system status."
                   aria-expanded="false"
-                  aria-controls="notch-preview"
+                  aria-controls="notch-panel"
                 >
                   <span class="notch-top" aria-hidden="true">
                     <span class="notch-time" id="live-clock">9:41am</span>
-                    <span class="notch-live-status">
+                    <span class="notch-status">
                       <span class="voice-bars"><i></i><i></i><i></i><i></i></span>
-                      <b>42% ⚡</b>
+                      <b>68% ⚡</b>
                     </span>
                   </span>
 
-                  <span class="notch-panel" id="notch-preview" aria-hidden="true">
-                    <span class="notch-widget">
-                      <span class="widget-heading">FOCUS <b>PREVIEW</b></span>
+                  <span class="notch-panel" id="notch-panel" aria-hidden="true">
+                    <span class="notch-tile">
+                      <span class="notch-tile-label">FOCUS · PREVIEW</span>
                       <strong>25:00</strong>
                       <small>Pomodoro session</small>
                     </span>
 
-                    <span class="notch-widget">
-                      <span class="widget-heading">VOICE <b>READY</b></span>
+                    <span class="notch-tile">
+                      <span class="notch-tile-label">VOICE · READY</span>
                       <strong>Hey Notch</strong>
                       <small>Offline wake word</small>
                     </span>
 
-                    <span class="notch-status-row">
-                      <span><i class="preview-indicator"></i>SYSTEM <b>CPU 18%</b></span>
+                    <span class="notch-footer">
+                      <span><i class="status-light"></i>SYSTEM <b>CPU 18%</b></span>
                       <span>♫ MEDIA READY</span>
                     </span>
                   </span>
@@ -1686,8 +1650,8 @@
             <div class="float-card float-card--voice" aria-hidden="true">
               <span class="float-emoji">🎙️</span>
               <span class="float-copy">
-                <strong>Hey Notch</strong>
-                <small>Offline wake word</small>
+                <strong>Hey Notch!</strong>
+                <small>Your voice, hands-free</small>
               </span>
             </div>
 
@@ -1695,38 +1659,40 @@
               <span class="float-emoji">⏱️</span>
               <span class="float-copy">
                 <strong>Focus mode</strong>
-                <small>Pomodoro timer</small>
+                <small>Time to get in flow</small>
               </span>
             </div>
 
             <span class="sparkle sparkle--one" aria-hidden="true">✦</span>
             <span class="sparkle sparkle--two" aria-hidden="true">✧</span>
           </div>
+
+          <p class="preview-caption">Hover over the notch—or click it on a touchscreen—to explore the preview.</p>
         </div>
       </section>
 
-      <section class="features" aria-labelledby="features-title">
+      <section class="features" id="features" aria-labelledby="features-title">
         <div class="section-heading">
-          <span class="section-kicker">Small notch. Useful things.</span>
-          <h2 id="features-title">More flow, less app switching.</h2>
-          <p>Your everyday tools, gathered at the top of your screen.</p>
+          <span class="section-kicker">A little bit of everything</span>
+          <h2 id="features-title">Your useful things, one notch away.</h2>
+          <p>Made to keep everyday tools close while you stay in your flow.</p>
         </div>
 
         <div class="feature-grid">
-          <article class="feature-card tilt-target" data-tilt>
-            <div class="feature-top">
+          <article class="feature-card" data-tilt="card">
+            <div class="feature-card-top">
               <span class="feature-icon" aria-hidden="true">🎙️</span>
               <span class="feature-number">01</span>
             </div>
-            <h3>Voice AI &amp; Dictation</h3>
+            <h3>Voice Assistant &amp; Dictation</h3>
             <p>
               Ask Gemini questions, dictate into your active app, or enable the
               offline “Hey Notch” wake word with Vosk.
             </p>
           </article>
 
-          <article class="feature-card tilt-target" data-tilt>
-            <div class="feature-top">
+          <article class="feature-card" data-tilt="card">
+            <div class="feature-card-top">
               <span class="feature-icon" aria-hidden="true">⏱️</span>
               <span class="feature-number">02</span>
             </div>
@@ -1737,8 +1703,8 @@
             </p>
           </article>
 
-          <article class="feature-card tilt-target" data-tilt>
-            <div class="feature-top">
+          <article class="feature-card" data-tilt="card">
+            <div class="feature-card-top">
               <span class="feature-icon" aria-hidden="true">🎵</span>
               <span class="feature-number">03</span>
             </div>
@@ -1749,8 +1715,8 @@
             </p>
           </article>
 
-          <article class="feature-card tilt-target" data-tilt>
-            <div class="feature-top">
+          <article class="feature-card" data-tilt="card">
+            <div class="feature-card-top">
               <span class="feature-icon" aria-hidden="true">💫</span>
               <span class="feature-number">04</span>
             </div>
@@ -1763,24 +1729,54 @@
         </div>
       </section>
 
-      <section class="bottom-cta" aria-labelledby="cta-title">
-        <div class="cta-copy">
-          <span class="section-kicker">Ready when you are</span>
-          <h2 id="cta-title">Keep your flow in view.</h2>
-          <p>
-            Hover over the top-center notch to open it. Right-click the app to
-            access Settings or Quit.
-          </p>
+      <section class="how-it-works" id="how-it-works" aria-labelledby="steps-title">
+        <div class="section-heading">
+          <span class="section-kicker">Ready in a few steps</span>
+          <h2 id="steps-title">Your new workspace is close.</h2>
         </div>
 
-        <div class="cta-action">
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">1</span>
+            <div>
+              <h3>Download the app</h3>
+              <p>Get DakshNotch.exe for your Windows 10 or 11 PC.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">2</span>
+            <div>
+              <h3>Run DakshNotch.exe</h3>
+              <p>Open the downloaded file to start using Notch.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">3</span>
+            <div>
+              <h3>Hover and explore</h3>
+              <p>Move to the top-center notch to open your workspace.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="download-panel" aria-labelledby="download-title">
+        <div class="download-panel-copy">
+          <span class="section-kicker">Free download · Windows 10/11</span>
+          <h2 id="download-title">Make your screen work smarter.</h2>
+          <p>Download Notch for Windows and keep your everyday tools within reach.</p>
+        </div>
+
+        <div class="download-panel-action">
           <a
-            class="btn btn-primary"
+            class="button button-primary"
             href="https://github.com/Daksh-Dhyani/notch-for-windows/releases/latest/download/DakshNotch.exe"
             download
           >
-            <span class="btn-icon" aria-hidden="true">↓</span>
-            Get Notch for Windows
+            <span class="button-icon" aria-hidden="true">↓</span>
+            Download DakshNotch.exe
           </a>
         </div>
       </section>
@@ -1796,7 +1792,7 @@
   </div>
 
   <script>
-    // Keep the preview clock current.
+    // Update the clock in the interactive preview.
     const clock = document.getElementById("live-clock");
 
     function updateClock() {
@@ -1805,8 +1801,7 @@
       clock.textContent = new Date()
         .toLocaleTimeString([], {
           hour: "numeric",
-          minute: "2-digit",
-          hour12: true
+          minute: "2-digit"
         })
         .replace(/\s/g, "")
         .toLowerCase();
@@ -1815,85 +1810,87 @@
     updateClock();
     window.setInterval(updateClock, 30000);
 
-    // Let the notch preview open on hover, keyboard focus, or click/tap.
+    // Make the preview notch work on hover, keyboard, and touch.
     const notch = document.getElementById("notch-demo");
+    const notchPanel = document.getElementById("notch-panel");
 
-    if (notch) {
-      let hovering = false;
-      let keyboardFocused = false;
-      let pinnedOpen = false;
+    if (notch && notchPanel) {
+      let isHovering = false;
+      let isPinnedOpen = false;
+      let isKeyboardFocused = false;
 
-      function syncNotchState() {
-        const isOpen = hovering || keyboardFocused || pinnedOpen;
+      function updateNotch() {
+        const isOpen = isHovering || isPinnedOpen || isKeyboardFocused;
+
         notch.classList.toggle("is-open", isOpen);
         notch.setAttribute("aria-expanded", String(isOpen));
+        notchPanel.setAttribute("aria-hidden", String(!isOpen));
       }
 
       notch.addEventListener("pointerenter", (event) => {
         if (event.pointerType !== "touch") {
-          hovering = true;
-          syncNotchState();
+          isHovering = true;
+          updateNotch();
         }
       });
 
       notch.addEventListener("pointerleave", () => {
-        hovering = false;
-        syncNotchState();
+        isHovering = false;
+        updateNotch();
       });
 
       notch.addEventListener("focus", () => {
-        keyboardFocused = notch.matches(":focus-visible");
-        syncNotchState();
+        isKeyboardFocused = notch.matches(":focus-visible");
+        updateNotch();
       });
 
       notch.addEventListener("blur", () => {
-        keyboardFocused = false;
-        syncNotchState();
+        isKeyboardFocused = false;
+        updateNotch();
       });
 
       notch.addEventListener("click", () => {
-        pinnedOpen = !pinnedOpen;
-        syncNotchState();
+        isPinnedOpen = !isPinnedOpen;
+        updateNotch();
       });
 
       notch.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-          pinnedOpen = false;
-          keyboardFocused = false;
+          isPinnedOpen = false;
           notch.blur();
-          syncNotchState();
+          updateNotch();
         }
       });
 
       document.addEventListener("pointerdown", (event) => {
         if (!notch.contains(event.target)) {
-          pinnedOpen = false;
-          syncNotchState();
+          isPinnedOpen = false;
+          updateNotch();
         }
       });
     }
 
-    // Add a gentle 3D tilt to the laptop and feature cards.
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Add gentle 3D movement on desktop. Disabled for reduced-motion users.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
 
-    if (!prefersReducedMotion.matches) {
+    if (!reduceMotion.matches && finePointer.matches) {
       document.querySelectorAll("[data-tilt]").forEach((element) => {
         element.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-
           const rect = element.getBoundingClientRect();
           const x = (event.clientX - rect.left) / rect.width - 0.5;
           const y = (event.clientY - rect.top) / rect.height - 0.5;
-          const strength = element.classList.contains("screen-shell") ? 5 : 7;
-          const rotateX = -y * strength * 2;
-          const rotateY = x * strength * 2;
 
-          if (element.classList.contains("screen-shell")) {
+          if (element.dataset.tilt === "screen") {
+            const rotateX = 4 - y * 5;
+            const rotateY = -6 + x * 7;
             element.style.transform =
-              `rotateX(${rotateX + 4}deg) rotateY(${rotateY - 6}deg)`;
+              `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
           } else {
+            const rotateX = -y * 7;
+            const rotateY = x * 7;
             element.style.transform =
-              `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+              `perspective(850px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
           }
         });
 
