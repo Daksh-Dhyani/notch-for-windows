@@ -940,6 +940,30 @@
       content: "";
     }
 
+
+    /* 3D laptop (Three.js). The CSS laptop above stays as the fallback. */
+    #gl {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+
+    .has-gl .laptop-stage {
+      height: clamp(300px, 44vw, 480px);
+    }
+
+    .has-gl #gl {
+      display: block;
+    }
+
+    .has-gl .laptop-frame,
+    .has-gl .laptop-base {
+      display: none;
+    }
+
     /* Floating emoji doodles */
     .float-card {
       position: absolute;
@@ -1576,7 +1600,8 @@
             Interactive preview
           </div>
 
-          <div class="laptop-stage">
+          <div class="laptop-stage" id="stage">
+            <canvas id="gl" aria-label="3D laptop whose screen shows the notch opening into a panel"></canvas>
             <div class="laptop-frame" data-tilt="screen">
               <div class="screen">
                 <div class="desktop-topbar" aria-hidden="true">
@@ -1670,7 +1695,7 @@
             <span class="sparkle sparkle--two" aria-hidden="true">✧</span>
           </div>
 
-          <p class="preview-caption">Hover over the notch—or click it on a touchscreen—to explore the preview.</p>
+          <p class="preview-caption" id="preview-caption">Hover over the notch—or click it on a touchscreen—to explore the preview.</p>
         </div>
       </section>
 
@@ -1902,6 +1927,178 @@
         });
       });
     }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (function(){
+  /* ---------- 3D laptop ---------- */
+  var cv=document.getElementById('gl'), stage=document.getElementById('stage');
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!cv||!stage)return;
+  function fail(){document.body.classList.remove('has-gl')}
+  if(typeof THREE==='undefined'){fail();return}
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){fail();return}
+  try{
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    var scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,0.1,100);
+    var group=new THREE.Group(); scene.add(group);
+
+    scene.add(new THREE.AmbientLight(0x8fa4ff,0.55));
+    var key=new THREE.DirectionalLight(0xffffff,0.9); key.position.set(4,6,6); scene.add(key);
+    var rim=new THREE.PointLight(0x5ef2c0,1.1,30); rim.position.set(-6,2,-2); scene.add(rim);
+    var glow=new THREE.PointLight(0x5b8cff,1.4,20); glow.position.set(0,2,4); scene.add(glow);
+
+    /* screen texture, drawn on a 2D canvas */
+    var SW=1024,SH=640, sc=document.createElement('canvas'); sc.width=SW; sc.height=SH;
+    var c=sc.getContext('2d'), tex=new THREE.CanvasTexture(sc); tex.anisotropy=8;
+    function notchPath(x,w,h,r){
+      c.beginPath(); c.moveTo(x,0); c.lineTo(x+w,0); c.lineTo(x+w,h-r);
+      c.arcTo(x+w,h,x+w-r,h,r); c.lineTo(x+r,h); c.arcTo(x,h,x,h-r,r); c.closePath();
+    }
+    function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+    function ease(t){return t<=0?0:t>=1?1:t*t*(3-2*t)}
+    var hover=0, hoverT=0;
+    function drawScreen(t){
+      var g=c.createLinearGradient(0,0,SW,SH); g.addColorStop(0,'#14224d'); g.addColorStop(.55,'#2a1f63'); g.addColorStop(1,'#0e3b4a');
+      c.fillStyle=g; c.fillRect(0,0,SW,SH);
+      var rg=c.createRadialGradient(SW*.75,SH*.85,10,SW*.75,SH*.85,420); rg.addColorStop(0,'rgba(94,242,192,.35)'); rg.addColorStop(1,'rgba(94,242,192,0)');
+      c.fillStyle=rg; c.fillRect(0,0,SW,SH);
+      rg=c.createRadialGradient(SW*.2,SH*.3,10,SW*.2,SH*.3,360); rg.addColorStop(0,'rgba(120,150,255,.35)'); rg.addColorStop(1,'rgba(120,150,255,0)');
+      c.fillStyle=rg; c.fillRect(0,0,SW,SH);
+      /* desktop icons */
+      c.fillStyle='rgba(255,255,255,.16)';
+      for(var i=0;i<3;i++){rr(40,150+i*86,50,50,12);c.fill()}
+      /* taskbar */
+      c.fillStyle='rgba(8,10,20,.6)'; c.fillRect(0,SH-46,SW,46);
+      c.fillStyle='rgba(255,255,255,.55)';
+      for(var k=0;k<5;k++){rr(SW/2-110+k*46,SH-35,26,26,7);c.fill()}
+
+      var auto=ease((0.5-0.5*Math.cos(t*0.7))*1.35-0.15);
+      hover+=(hoverT-hover)*0.08;
+      var e=Math.max(auto,hover), d=new Date();
+      var w=150+e*470, h=34+e*268, x=(SW-w)/2, r=14+e*14;
+      /* glow behind notch */
+      c.save(); c.shadowColor='rgba(94,242,192,.65)'; c.shadowBlur=26;
+      notchPath(x,w,h,r); c.fillStyle='#02030a'; c.fill(); c.restore();
+      notchPath(x,w,h,r); c.fillStyle='#02030a'; c.fill();
+
+      /* edge light: comet along the outline */
+      var P=h+w+h, s0=(t*0.45%1)*P;
+      function pt(s){
+        s=((s%P)+P)%P;
+        if(s<h) return [x,s];
+        if(s<h+w) return [x+(s-h),h];
+        return [x+w,h-(s-h-w)];
+      }
+      for(var j=0;j<26;j++){
+        var p=pt(s0-j*7), a=(1-j/26);
+        c.beginPath(); c.arc(p[0],p[1],3.4-j*0.07,0,6.283);
+        c.fillStyle='rgba(94,242,192,'+(a*.9).toFixed(3)+')'; c.fill();
+      }
+
+      var ca=1-Math.min(1,e/.35), pa=Math.max(0,(e-.62)/.38);
+      var hh=d.getHours()%12||12, mm=('0'+d.getMinutes()).slice(-2);
+      if(ca>0.01){
+        c.globalAlpha=ca; c.fillStyle='#f2f5ff'; c.font='600 17px "Segoe UI",system-ui,sans-serif'; c.textBaseline='middle';
+        c.textAlign='left'; c.fillText(hh+':'+mm,x+20,h/2+1);
+        c.textAlign='right'; c.fillText('86%',x+w-40,h/2+1);
+        c.strokeStyle='#f2f5ff'; c.lineWidth=1.6; rr(x+w-34,h/2-6,20,11,3); c.stroke();
+        c.fillStyle='#5ef2c0'; c.fillRect(x+w-32,h/2-4,14,7);
+        c.globalAlpha=1;
+      }
+      if(pa>0.01){
+        c.globalAlpha=pa; c.textBaseline='alphabetic';
+        c.fillStyle='#8c97b8'; c.font='500 13px "Segoe UI",system-ui,sans-serif'; c.textAlign='left';
+        c.fillText('Home',x+28,48);
+        c.textAlign='right'; c.fillText(hh+':'+mm,x+w-28,48);
+        var tw=(w-28*2-20)/3, ty=70, th=120;
+        for(var q=0;q<3;q++){
+          var tx=x+28+q*(tw+10);
+          rr(tx,ty,tw,th,14); c.fillStyle='rgba(255,255,255,.07)'; c.fill();
+          c.textAlign='left'; c.fillStyle='#8c97b8'; c.font='600 11px "Segoe UI",system-ui,sans-serif';
+          c.fillText(['FOCUS','NOW PLAYING','VOLUME'][q],tx+14,ty+26);
+        }
+        c.fillStyle='#fff'; c.font='700 34px "Segoe UI",system-ui,sans-serif';
+        c.fillText('25:00',x+28+14,ty+78);
+        c.fillStyle='#5ef2c0'; c.font='500 12px "Segoe UI",system-ui,sans-serif'; c.fillText('Ready',x+28+14,ty+102);
+        var t2=x+28+(tw+10)+14;
+        c.fillStyle='#fff'; c.font='600 16px "Segoe UI",system-ui,sans-serif'; c.fillText('Tum Hi Ho',t2,ty+66);
+        c.fillStyle='#8c97b8'; c.font='500 12px "Segoe UI",system-ui,sans-serif'; c.fillText('Arijit Singh',t2,ty+86);
+        var prog=(t*0.05)%1; rr(t2,ty+100,tw-28,4,2); c.fillStyle='rgba(255,255,255,.18)'; c.fill();
+        rr(t2,ty+100,(tw-28)*prog,4,2); c.fillStyle='#5ef2c0'; c.fill();
+        var t3=x+28+2*(tw+10)+14, vol=.65+.1*Math.sin(t);
+        c.fillStyle='#fff'; c.font='700 30px "Segoe UI",system-ui,sans-serif'; c.fillText(Math.round(vol*100)+'%',t3,ty+72);
+        rr(t3,ty+92,tw-28,6,3); c.fillStyle='rgba(255,255,255,.18)'; c.fill();
+        rr(t3,ty+92,(tw-28)*vol,6,3); c.fillStyle='#5b8cff'; c.fill();
+        /* nav dots */
+        for(var n=0;n<7;n++){c.beginPath();c.arc(x+w/2+(n-3)*34,ty+th+36,n===0?5:3.5,0,6.283);c.fillStyle=n===0?'#fff':'rgba(255,255,255,.35)';c.fill()}
+        c.globalAlpha=1;
+      }
+      tex.needsUpdate=true;
+    }
+
+    /* laptop model */
+    var metal=new THREE.MeshStandardMaterial({color:0x232a3d,metalness:.85,roughness:.32});
+    var base=new THREE.Mesh(new THREE.BoxGeometry(7,.16,4.6),metal); base.position.set(0,-1.35,.9); group.add(base);
+    var deck=new THREE.Mesh(new THREE.PlaneGeometry(6.6,4.2),new THREE.MeshStandardMaterial({color:0x10141f,metalness:.4,roughness:.7}));
+    deck.rotation.x=-Math.PI/2; deck.position.set(0,-1.265,.9); group.add(deck);
+    var kc=document.createElement('canvas'); kc.width=1024; kc.height=512; var k=kc.getContext('2d');
+    k.fillStyle='#10141f'; k.fillRect(0,0,1024,512);
+    for(var row=0;row<5;row++)for(var col=0;col<14;col++){
+      k.fillStyle='#1c2233'; k.beginPath(); k.roundRect?k.roundRect(30+col*68,28+row*62,58,52,8):k.rect(30+col*68,28+row*62,58,52); k.fill();
+    }
+    k.fillStyle='#1a2030'; k.beginPath(); k.roundRect?k.roundRect(330,350,360,130,16):k.rect(330,350,360,130); k.fill();
+    var ktex=new THREE.CanvasTexture(kc); ktex.anisotropy=8;
+    var keys=new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.2),new THREE.MeshBasicMaterial({map:ktex,transparent:true,opacity:.95}));
+    keys.rotation.x=-Math.PI/2; keys.position.set(0,-1.26,.55); group.add(keys);
+
+    var lid=new THREE.Group(); lid.position.set(0,-1.27,-1.35); lid.rotation.x=-0.2; group.add(lid);
+    var shell=new THREE.Mesh(new THREE.BoxGeometry(6.8,4.3,.14),metal); shell.position.y=2.15; lid.add(shell);
+    var bezel=new THREE.Mesh(new THREE.PlaneGeometry(6.5,4.0),new THREE.MeshBasicMaterial({color:0x020309})); bezel.position.set(0,2.15,.075); lid.add(bezel);
+    var scr=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3.875),new THREE.MeshBasicMaterial({map:tex})); scr.position.set(0,2.15,.08); lid.add(scr);
+
+    /* floating particles */
+    var N=160, pos=new Float32Array(N*3);
+    for(var i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*16;pos[i*3+1]=(Math.random()-.5)*9;pos[i*3+2]=-3-Math.random()*5}
+    var pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8fb0ff,size:.05,transparent:true,opacity:.65})); scene.add(pts);
+
+    function resize(){
+      var w=stage.clientWidth, h=stage.clientHeight; if(!w||!h)return;
+      renderer.setSize(w,h,false); cam.aspect=w/h;
+      var z=13.2*Math.max(1,1.2/cam.aspect); cam.position.set(0,1.6,Math.min(z,26)); cam.lookAt(0,.15,0);
+      cam.updateProjectionMatrix();
+    }
+    document.body.classList.add('has-gl');
+    var cap=document.getElementById('preview-caption'); if(cap)cap.textContent='Move your mouse over the laptop to look around. The notch opens by itself.';
+    resize(); window.addEventListener('resize',resize);
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+
+    var mx=0,my=0,ry=0,rx=0;
+    stage.addEventListener('pointermove',function(e){
+      var r=stage.getBoundingClientRect(); mx=(e.clientX-r.left)/r.width-.5; my=(e.clientY-r.top)/r.height-.5; hoverT=1;
+    });
+    stage.addEventListener('pointerleave',function(){mx=0;my=0;hoverT=0});
+
+    var t0=performance.now(), running=true;
+    function frame(now){
+      var t=(now-t0)/1000;
+      var tr=(mx*0.7+Math.sin(t*.45)*.18), tx=(.14+my*.25);
+      if(still){tr=-.25;tx=.14}
+      ry+=(tr-ry)*.06; rx+=(tx-rx)*.06;
+      group.rotation.y=ry; group.rotation.x=rx; group.position.y=still?0:Math.sin(t*.9)*.08;
+      pts.rotation.y=t*.02; pts.position.x=Math.sin(t*.1)*.3;
+      drawScreen(still?3.2:t); renderer.render(scene,cam);
+      if(running&&!still)requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden)running=false; else if(!running){running=true;requestAnimationFrame(frame)}
+    });
+    requestAnimationFrame(frame);
+  }catch(err){ fail() }
+})();
   </script>
 </body>
 </html>
